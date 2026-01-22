@@ -36,6 +36,7 @@ $router = new Router();
 // Define Routes
 // Public
 $router->get('/', 'HomeController@index');
+$router->get('/categories', 'HomeController@listCategories');
 $router->get('/search', 'HomeController@search');
 $router->get('/movie', 'MovieController@show');
 
@@ -55,9 +56,13 @@ $router->post('/admin/movies/delete', 'AdminController@deleteMovie');
 
 // Admin Categories
 $router->get('/admin/categories', 'AdminController@categories');
+$router->post('/admin/categories/create', 'AdminController@storeCategory');
+$router->post('/admin/categories/delete', 'AdminController@deleteCategory');
 
 // Admin Streamings
 $router->get('/admin/streamings', 'AdminController@streamings');
+$router->post('/admin/streamings/create', 'AdminController@storeStreaming');
+$router->post('/admin/streamings/delete', 'AdminController@deleteStreaming');
 
 // Run Application
 $router->resolve();
