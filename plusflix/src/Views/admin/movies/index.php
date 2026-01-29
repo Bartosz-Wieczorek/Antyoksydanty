@@ -22,6 +22,8 @@
             <li><a href="/admin/movies" class="active">Filmy</a></li>
             <li><a href="/admin/categories">Kategorie</a></li>
             <li><a href="/admin/streamings">Platformy</a></li>
+            <li><a href="/admin/comments">Komentarze</a></li>
+            <li><a href="/admin/ratings">Oceny</a></li>
         </ul>
         <div style="margin-top:auto; padding-top:40px;"><a href="/admin/logout" style="color:#666;">Wyloguj się</a></div>
     </aside>

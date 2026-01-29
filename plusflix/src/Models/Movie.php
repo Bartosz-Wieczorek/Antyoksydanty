@@ -44,11 +44,22 @@ class Movie extends Model {
         $this->db->prepare("DELETE FROM movie_categories WHERE movie_id = ?")->execute([$movieId]);
     }
     
+    public function getAllWithRating() {
+        $sql = "SELECT m.*, ROUND(AVG(r.rating), 1) as avg_rating
+                FROM movies m
+                LEFT JOIN ratings r ON m.id = r.movie_id
+                GROUP BY m.id
+                ORDER BY m.id DESC"; // Or any specific order
+        $stmt = $this->db->query($sql);
+        return $stmt->fetchAll();
+    }
+
     // Advanced search method
     public function search($query, $filters = []) {
-        $sql = "SELECT DISTINCT m.* FROM movies m 
+        $sql = "SELECT DISTINCT m.*, ROUND(AVG(r.rating), 1) as avg_rating FROM movies m 
                 LEFT JOIN movie_categories mc ON m.id = mc.movie_id 
                 LEFT JOIN movie_streamings ms ON m.id = ms.movie_id 
+                LEFT JOIN ratings r ON m.id = r.movie_id
                 WHERE 1=1";
         $params = [];
         
@@ -66,6 +77,8 @@ class Movie extends Model {
             $sql .= " AND ms.streaming_id = ?";
             $params[] = $filters['streaming'];
         }
+        
+        $sql .= " GROUP BY m.id";
         
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);

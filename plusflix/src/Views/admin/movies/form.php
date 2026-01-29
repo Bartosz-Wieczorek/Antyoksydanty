@@ -24,6 +24,8 @@
             <li><a href="/admin/movies" class="active">Filmy</a></li>
             <li><a href="/admin/categories">Kategorie</a></li>
             <li><a href="/admin/streamings">Platformy</a></li>
+            <li><a href="/admin/comments">Komentarze</a></li>
+            <li><a href="/admin/ratings">Oceny</a></li>
         </ul>
         <div style="margin-top:auto; padding-top:40px;"><a href="/admin/logout" style="color:#666;">Wyloguj się</a></div>
     </aside>
@@ -74,16 +76,31 @@
             </div>
 
             <div class="form-group" style="margin-top:20px;">
-                <label>Platformy Streamingowe</label>
-                <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                <label>Platformy Streamingowe (Zaznacz aby dodać)</label>
+                <div style="display:flex; flex-direction:column; gap:10px;">
                     <?php 
                         $selectedStreamings = $movie['streaming_ids'] ?? [];
-                        foreach ($streamings as $st): 
+                        // $mappedStreamings passed from edit, might be empty in create
                     ?>
-                        <label style="display:inline-flex; align-items:center; gap:5px; background:#1a1a1a; padding:5px 10px; border-radius:4px; cursor:pointer;">
-                            <input type="checkbox" name="streamings[]" value="<?= $st['id'] ?>" <?= in_array($st['id'], $selectedStreamings) ? 'checked' : '' ?>>
-                            <span style="color:#fff;"><?= htmlspecialchars($st['name']) ?></span>
-                        </label>
+                    <?php foreach ($streamings as $st): 
+                         $isChecked = in_array($st['id'], $selectedStreamings);
+                         $url = $isChecked && isset($mappedStreamings[$st['id']]) ? $mappedStreamings[$st['id']]['url_to_watch'] : '';
+                         $season = $isChecked && isset($mappedStreamings[$st['id']]) ? $mappedStreamings[$st['id']]['season_info'] : '';
+                    ?>
+                        <div style="background:#1a1a1a; padding:10px; border-radius:4px;">
+                            <label style="display:inline-flex; align-items:center; gap:5px; padding-bottom:10px; border-bottom:1px solid #333; width:100%; margin-bottom:10px; cursor:pointer;">
+                                <input type="checkbox" name="streamings[<?= $st['id'] ?>][selected]" value="1" <?= $isChecked ? 'checked' : '' ?> onchange="this.closest('div').querySelectorAll('.details-input').forEach(i => i.style.display = this.checked ? 'block' : 'none')">
+                                <span style="font-weight:bold; color:#fff;"><?= htmlspecialchars($st['name']) ?></span>
+                            </label>
+                            
+                            <div class="details-input" style="display: <?= $isChecked ? 'block' : 'none' ?>; padding-left:25px;">
+                                <label style="font-size:0.8rem;">Link do oglądania:</label>
+                                <input type="text" name="streamings[<?= $st['id'] ?>][url]" value="<?= htmlspecialchars($url) ?>" placeholder="https://..." style="margin-bottom:5px;">
+                                
+                                <label style="font-size:0.8rem;">Dostępne sezony (np. 1-3):</label>
+                                <input type="text" name="streamings[<?= $st['id'] ?>][season_info]" value="<?= htmlspecialchars($season) ?>" placeholder="Sezon 1, 2...">
+                            </div>
+                        </div>
                     <?php endforeach; ?>
                 </div>
             </div>

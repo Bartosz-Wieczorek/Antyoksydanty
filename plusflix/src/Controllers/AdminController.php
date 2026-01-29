@@ -28,7 +28,18 @@ class AdminController extends Controller {
 
     public function index() {
         $this->requireAuth();
-        $this->view('admin/dashboard');
+        
+        $userModel = new User();
+        $movieModel = new Movie();
+        $categoryModel = new Category();
+        
+        $stats = [
+            'users' => $userModel->count(),
+            'movies' => $movieModel->count(),
+            'categories' => $categoryModel->count()
+        ];
+        
+        $this->view('admin/dashboard', ['stats' => $stats]);
     }
 
     public function login() {
@@ -109,9 +120,12 @@ class AdminController extends Controller {
         }
         
         if (!empty($_POST['streamings'])) {
-            foreach ($_POST['streamings'] as $stId) {
-                // For now assuming just ID, no specific URL per platform in this simple form
-                $movieModel->attachStreaming($movieId, $stId);
+            foreach ($_POST['streamings'] as $stId => $data) {
+                if (isset($data['selected']) && $data['selected'] == 1) {
+                    $url = $data['url'] ?? '';
+                    $season = $data['season_info'] ?? '';
+                    $movieModel->attachStreaming($movieId, $stId, $url, $season);
+                }
             }
         }
         
@@ -136,10 +150,17 @@ class AdminController extends Controller {
         $movie['streaming_ids'] = array_column($currentStreamings, 'id'); // Note: getStreamings joins so id might be ambiguous if not aliased? 
         // Movie::getStreamings selects "s.*", so 'id' should be streaming id.
         
+        // Map current streamings by ID for easy access to pivot data
+        $mappedStreamings = [];
+        foreach($currentStreamings as $cs) {
+            $mappedStreamings[$cs['id']] = $cs;
+        }
+
         $this->view('admin/movies/form', [
             'movie' => $movie,
             'categories' => $categoryModel->all(),
-            'streamings' => $streamingModel->all()
+            'streamings' => $streamingModel->all(),
+            'mappedStreamings' => $mappedStreamings
         ]);
     }
 
@@ -166,8 +187,19 @@ class AdminController extends Controller {
         }
         
         if (!empty($_POST['streamings'])) {
-            foreach ($_POST['streamings'] as $stId) {
-                $movieModel->attachStreaming($id, $stId);
+            foreach ($_POST['streamings'] as $stId => $data) {
+                // $data might be just the ID if checkbox logic was old, but now it's an array if selected via new form
+                // check if 'selected' is key or it is just array of keys
+                // The form sends: custom structure.
+                // Warning: checkbox not checked sends nothing. 
+                // But we iterate over $_POST['streamings'].
+                // If structure: streamings[1][selected]=1, streamings[1][url]=...
+                
+                if (isset($data['selected']) && $data['selected'] == 1) {
+                    $url = $data['url'] ?? '';
+                    $season = $data['season_info'] ?? '';
+                    $movieModel->attachStreaming($id, $stId, $url, $season);
+                }
             }
         }
         
@@ -230,5 +262,43 @@ class AdminController extends Controller {
         $model = new Streaming();
         $model->delete($id);
         $this->redirect('/admin/streamings');
+    }
+
+    // Comment Moderation
+    public function comments() {
+        $this->requireAuth();
+        $commentModel = new \Models\Comment();
+        $comments = $commentModel->getAllWithDetails();
+        $this->view('admin/comments/index', ['comments' => $comments]);
+    }
+
+    public function deleteComment() {
+        $this->requireAuth();
+        $id = $_POST['id'] ?? 0;
+        $commentModel = new \Models\Comment();
+        $commentModel->delete($id);
+        $this->redirect('/admin/comments');
+    }
+
+    // Rating Moderation
+    public function ratings() {
+        $this->requireAuth();
+        $ratingModel = new \Models\Rating();
+        $ratings = $ratingModel->getAllWithDetails();
+        $this->view('admin/ratings/index', ['ratings' => $ratings]);
+    }
+
+    public function deleteRating() {
+        $this->requireAuth();
+        $id = $_POST['id'] ?? '';
+        // ID format: userId-movieId
+        $parts = explode('-', $id);
+        if (count($parts) == 2) {
+            $userId = $parts[0];
+            $movieId = $parts[1];
+            $ratingModel = new \Models\Rating();
+            $ratingModel->deleteRating($userId, $movieId);
+        }
+        $this->redirect('/admin/ratings');
     }
 }

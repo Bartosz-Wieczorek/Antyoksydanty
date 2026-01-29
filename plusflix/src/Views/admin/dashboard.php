@@ -34,6 +34,8 @@
             <li><a href="/admin/movies" class="<?= strpos($_SERVER['REQUEST_URI'], '/movies') !== false ? 'active' : '' ?>">Filmy</a></li>
             <li><a href="/admin/categories" class="<?= strpos($_SERVER['REQUEST_URI'], '/categories') !== false ? 'active' : '' ?>">Kategorie</a></li>
             <li><a href="/admin/streamings" class="<?= strpos($_SERVER['REQUEST_URI'], '/streamings') !== false ? 'active' : '' ?>">Platformy</a></li>
+            <li><a href="/admin/comments" class="<?= strpos($_SERVER['REQUEST_URI'], '/comments') !== false ? 'active' : '' ?>">Komentarze</a></li>
+            <li><a href="/admin/ratings" class="<?= strpos($_SERVER['REQUEST_URI'], '/ratings') !== false ? 'active' : '' ?>">Oceny</a></li>
         </ul>
 
         <div style="margin-top: auto; padding-top: 40px;">
@@ -47,15 +49,15 @@
             
             <div class="stats-grid">
                 <div class="stat-card">
-                    <div class="stat-number text-accent">12</div>
+                    <div class="stat-number text-accent"><?= $stats['users'] ?? 0 ?></div>
                     <div style="color: #666;">Użytkowników</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-number text-accent">5</div>
+                    <div class="stat-number text-accent"><?= $stats['movies'] ?? 0 ?></div>
                     <div style="color: #666;">Filmów</div>
                 </div>
                 <div class="stat-card">
-                    <div class="stat-number text-accent">8</div>
+                    <div class="stat-number text-accent"><?= $stats['categories'] ?? 0 ?></div>
                     <div style="color: #666;">Kategorii</div>
                 </div>
             </div>

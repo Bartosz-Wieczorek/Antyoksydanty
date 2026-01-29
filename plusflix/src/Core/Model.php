@@ -57,5 +57,11 @@ abstract class Model {
         return $this->db->lastInsertId();
     }
     
+    public function count() {
+        $stmt = $this->db->query("SELECT COUNT(*) as count FROM {$this->table}");
+        $res = $stmt->fetch();
+        return $res ? $res['count'] : 0;
+    }
+
     // Additional helper methods can be added here
 }

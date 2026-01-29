@@ -38,7 +38,14 @@ $router = new Router();
 $router->get('/', 'HomeController@index');
 $router->get('/categories', 'HomeController@listCategories');
 $router->get('/search', 'HomeController@search');
+$router->get('/search/suggest', 'HomeController@suggest');
 $router->get('/movie', 'MovieController@show');
+$router->get('/favorites', 'HomeController@listFavorites');
+
+// Interactions
+$router->post('/interaction/favorite', 'InteractionController@toggleFavorite');
+$router->post('/interaction/rate', 'InteractionController@rate');
+$router->post('/interaction/comment', 'InteractionController@comment');
 
 // Admin
 $router->get('/admin', 'AdminController@index');
@@ -63,6 +70,14 @@ $router->post('/admin/categories/delete', 'AdminController@deleteCategory');
 $router->get('/admin/streamings', 'AdminController@streamings');
 $router->post('/admin/streamings/create', 'AdminController@storeStreaming');
 $router->post('/admin/streamings/delete', 'AdminController@deleteStreaming');
+
+// Admin Comments
+$router->get('/admin/comments', 'AdminController@comments');
+$router->post('/admin/comments/delete', 'AdminController@deleteComment');
+
+// Admin Ratings
+$router->get('/admin/ratings', 'AdminController@ratings');
+$router->post('/admin/ratings/delete', 'AdminController@deleteRating');
 
 // Run Application
 $router->resolve();

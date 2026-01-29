@@ -1,17 +1,17 @@
 // JS Logic for MovieFind
 
-function toggleFavorite(movieId) {
-    let favs = JSON.parse(getCookie('favorites') || '[]');
-    if (favs.includes(movieId)) {
-        favs = favs.filter(id => id !== movieId);
-        alert('Usunięto z ulubionych');
-    } else {
-        favs.push(movieId);
-        alert('Dodano do ulubionych');
-    }
-    // Set cookie for 1 year
-    document.cookie = "favorites=" + JSON.stringify(favs) + ";path=/;max-age=31536000";
-}
+// function toggleFavorite(movieId) {
+//     let favs = JSON.parse(getCookie('favorites') || '[]');
+//     if (favs.includes(movieId)) {
+//         favs = favs.filter(id => id !== movieId);
+//         alert('Usunięto z ulubionych');
+//     } else {
+//         favs.push(movieId);
+//         alert('Dodano do ulubionych');
+//     }
+//     // Set cookie for 1 year
+//     document.cookie = "favorites=" + JSON.stringify(favs) + ";path=/;max-age=31536000";
+// }
 
 function getCookie(name) {
     const value = `; ${document.cookie}`;
